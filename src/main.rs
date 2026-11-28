@@ -22,6 +22,8 @@ enum Commands {
     Stage { slot: String, hash: String },
     /// Report the running system healthy (marks active slot good).
     MarkGood,
+    /// Confirm a specific slot healthy (e.g. booted fallback).
+    Confirm { slot: String },
     /// Report a boot failure (decrements tries, may roll back).
     MarkBad,
     /// Which slot the bootloader should load now.
@@ -95,6 +97,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             m.mark_good(now())?;
             save(&cli.db, &m)?;
             println!("slot {} confirmed good", m.active);
+        }
+        Commands::Confirm { slot } => {
+            let mut m = load(&cli.db)?;
+            m.confirm(&slot, now())?;
+            save(&cli.db, &m)?;
+            println!("slot {} confirmed good", slot);
         }
         Commands::MarkBad => {
             let mut m = load(&cli.db)?;
