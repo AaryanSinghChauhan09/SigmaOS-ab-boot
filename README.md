@@ -1,8 +1,31 @@
 # SigmaOS-ab-boot
 
-SigmaOS component: **ab-boot** — Debian-style release ab-boot
-(stable/testing/unstable + updates/security) with apt-style pin
-priorities, per DISTRO_INSPIRATION_PLAN.
+SigmaOS component: **ab-boot** — A/B boot slot management for safe
+system updates. Two boot slots (`a`, `b`) hold staged boot images;
+updates write to the inactive slot and the `active` pointer only
+flips after the new slot survives its try-boot budget, giving
+automatic rollback to the last-known-good slot on boot failure.
+
+Model (Android `boot_control`-inspired state machine):
+
+```text
+unbooted -> try_boot -> good | bad
+```
+
+- `stage(slot, hash)` — stage a boot image, mark `unbooted`, decrement tries
+- `mark_good(slot)` — running system confirms health; peer slot resets
+- `mark_bad(slot)` — try-boot budget exhausted; next boot picks the good slot
+- `boot_slot()` — slot the bootloader should load now
+
+Persistence is a single JSON document with atomic tmp+rename writes.
+See `docs/` for architecture, principles, testing, and security notes.
+
+## Status
+
+Library + CLI implementation; **not yet wired into the shipped ISO
+boot path** — the ISO currently boots a single GRUB/systemd-boot
+entry. Treat as the slot-state foundation for a future transactional
+update/rollback design, not an active installer component.
 
 ## Structure
 
@@ -21,24 +44,11 @@ Wiki documentation is available in the SigmaOS Wiki Staging repository:
 
 ## See Also
 
-Related SigmaOS **Package Management** repositories:
+Related SigmaOS **System Update & Recovery** repositories:
 
-- [SigmaOS-build-system](../SigmaOS-build-system/README.md) — SigmaOS package build system
-- [SigmaOS-ports](../SigmaOS-ports/README.md) — SigmaOS ports tree
-- [SigmaOS-dkms](../SigmaOS-dkms/README.md) — SigmaOS dynamic kernel module support
-- [SigmaOS-pkg-core](../SigmaOS-pkg-core/README.md) — SigmaOS package database & records
-- [SigmaOS-pkg-solver](../SigmaOS-pkg-solver/README.md) — SigmaOS dependency solver
 - [SigmaOS-update-system](../SigmaOS-update-system/README.md) — SigmaOS rolling-release update manager
-- [SigmaOS-rollback](../SigmaOS-rollback/README.md) — SigmaOS transactional rollback manager
-- [SigmaOS-atomic-root](../SigmaOS-atomic-root/README.md) — SigmaOS atomic root updates
-- [SigmaOS-efi-boot](../SigmaOS-efi-boot/README.md) — SigmaOS EFI boot integration
-- [SigmaOS-atomic-root](../SigmaOS-atomic-root/README.md) — SigmaOS atomic root updates
-- [SigmaOS-rollback](../SigmaOS-rollback/README.md) — SigmaOS transactional rollback manager
-- [SigmaOS-update-system](../SigmaOS-update-system/README.md) — SigmaOS rolling-release update manager
-- [SigmaOS-rollback](../SigmaOS-rollback/README.md) — SigmaOS transactional rollback manager
-- [SigmaOS-atomic-root](../SigmaOS-atomic-root/README.md) — SigmaOS atomic root updates
-- [SigmaOS-efi-boot](../SigmaOS-efi-boot/README.md) — SigmaOS EFI boot integration
-- [SigmaOS-atomic-root](../SigmaOS-atomic-root/README.md) — SigmaOS atomic root updates
-- [SigmaOS-rollback](../SigmaOS-rollback/README.md) — SigmaOS transactional rollback manager
-- [SigmaOS-recovery-system](../SigmaOS-recovery-system/README.md) — SigmaOS snapshot & recovery utility
-- [SigmaOS-rollback](../SigmaOS-rollback/README.md) — SigmaOS transactional rollback manager
+- [SigmaOS-generations](../SigmaOS-generations/README.md) — SigmaOS system generations
+- [SigmaOS-btrfs-subvols](../SigmaOS-btrfs-subvols/README.md) — SigmaOS btrfs subvolume management
+- [SigmaOS-zfs-snapshots](../SigmaOS-zfs-snapshots/README.md) — SigmaOS ZFS snapshots
+- [SigmaOS-sigma-bootloader](../SigmaOS-sigma-bootloader/README.md) — SigmaOS bootloader
+- [SigmaOS-ISO](../SigmaOS-ISO/README.md) — SigmaOS live & installable ISO builder
