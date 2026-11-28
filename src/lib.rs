@@ -235,7 +235,7 @@ impl AbBoot {
                 s.tries_left = budget.min(s.tries_left.max(1));
                 s.updated_unix = now;
             }
-            Ok(BootDecision::RolledBack(peer_slot(&self.active)))
+            Ok(BootDecision::RolledBack(self.active.clone()))
         } else {
             Ok(BootDecision::NoFallback)
         }
@@ -369,8 +369,8 @@ mod tests {
         let mut m = mgr();
         m.stage(SLOT_A, "v1", 1).unwrap();
         m.mark_good(2).unwrap();
-        m.stage(SLOT_B, "v2", 3).unwrap();
         m.max_tries = 1;
+        m.stage(SLOT_B, "v2", 3).unwrap();
         m.mark_bad(4).unwrap(); // B bad -> rollback to A
         assert_eq!(m.boot_slot().unwrap(), SLOT_A);
     }
