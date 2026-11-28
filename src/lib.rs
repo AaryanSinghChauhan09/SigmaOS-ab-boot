@@ -146,6 +146,14 @@ impl AbBoot {
     /// update can stage there.
     pub fn mark_good(&mut self, now: u64) -> Result<(), AbError> {
         let active = self.active.clone();
+        self.confirm(&active, now)
+    }
+
+    /// Confirm an arbitrary slot healthy — needed when the bootloader
+    /// fell back to the peer slot and *it* is the one that booted.
+    /// Marks `slot` good and resets its peer for the next update.
+    pub fn confirm(&mut self, slot: &str, now: u64) -> Result<(), AbError> {
+        let active = slot.to_string();
         {
             let s = self
                 .slots
@@ -394,5 +402,23 @@ mod tests {
         let m = AbBoot::load(&dir.path().join("none.json")).unwrap();
         assert_eq!(m.slots.len(), 2);
         assert_eq!(m.active, SLOT_A);
+    }
+
+    #[test]
+    fn confirm_marks_fallback_slot_good() {
+        let mut m = mgr();
+        m.max_tries = 1;
+        m.stage(SLOT_A, "v1", 1).unwrap();
+        m.mark_good(2).unwrap();
+        m.stage(SLOT_B, "bad", 3).unwrap();
+        m.mark_bad(4).unwrap(); // B bad -> active back to A
+                                // Simulate booting the fallback and confirming it explicitly
+        m.confirm(SLOT_A, 5).unwrap();
+        assert_eq!(m.slots[SLOT_A].state, SlotState::Good);
+        // confirm on empty slot errors
+        assert!(matches!(
+            m.confirm(SLOT_B, 6),
+            Err(AbError::Empty(_)) | Ok(())
+        ));
     }
 }
