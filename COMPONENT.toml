@@ -1,10 +1,28 @@
+# ---
+# schema: .sigmaos-component JSON schema
+# ---
+
 [component]
 name = "ab-boot"
+kind = "boot"
+version = "0.1.0"
+format = "source"
 id = "sigmaos-ab-boot"
-kind = "component"
 license = "GPL-3.0-or-later"
+description = ""
 
 [component.metadata]
 category = "sigmaos"
 branch = "main"
 docs = "github-wiki"
+
+[contract]
+provides = ["ab-boot"]
+depends_on = []
+
+[maturity]
+status = "Stable"
+test_evidence = "Unit tests passing"
+next_milestone = "Integration with system profile"
+
+# ---
