@@ -435,4 +435,193 @@ mod tests {
         assert_eq!(peer_slot(SLOT_A), SLOT_B);
         assert_eq!(peer_slot(SLOT_B), SLOT_A);
     }
+
+    #[test]
+    fn stage_on_existing_slot_replaces() {
+        let mut m = mgr();
+        m.stage(SLOT_A, "v1", 1).unwrap();
+        m.mark_good(2).unwrap();
+        // Stage new version on same slot
+        m.stage(SLOT_A, "v2", 3).unwrap();
+        assert_eq!(m.slots[SLOT_A].hash, "v2");
+        assert_eq!(m.slots[SLOT_A].state, SlotState::TryBoot);
+        assert_eq!(m.slots[SLOT_A].tries_left, m.max_tries);
+    }
+
+    #[test]
+    fn stage_switches_active() {
+        let mut m = mgr();
+        assert_eq!(m.active, SLOT_A);
+        m.stage(SLOT_B, "v1", 1).unwrap();
+        assert_eq!(m.active, SLOT_B);
+        // Previous active slot keeps its state (rollback target)
+        assert_eq!(m.slots[SLOT_A].state, SlotState::Unbooted);
+    }
+
+    #[test]
+    fn mark_good_on_empty_slot_fails() {
+        let mut m = mgr();
+        // Try to mark good without staging
+        assert!(matches!(m.mark_good(1), Err(AbError::Empty(_))));
+    }
+
+    #[test]
+    fn confirm_on_nonexistent_slot_fails() {
+        let mut m = mgr();
+        assert!(matches!(m.confirm("c", 1), Err(AbError::BadSlot(_))));
+    }
+
+    #[test]
+    fn confirm_resets_peer_slot() {
+        let mut m = mgr();
+        m.stage(SLOT_A, "v1", 1).unwrap();
+        m.mark_good(2).unwrap();
+        // Stage on B
+        m.stage(SLOT_B, "v2", 3).unwrap();
+        m.mark_good(4).unwrap();
+        // B should be good, A should be reset to unbooted
+        assert_eq!(m.slots[SLOT_B].state, SlotState::Good);
+        assert_eq!(m.slots[SLOT_A].state, SlotState::Unbooted);
+        assert!(m.slots[SLOT_A].hash.is_empty());
+    }
+
+    #[test]
+    fn mark_bad_on_good_slot_immediate_bad() {
+        let mut m = mgr();
+        m.stage(SLOT_A, "v1", 1).unwrap();
+        m.mark_good(2).unwrap();
+        // Mark bad on confirmed-good slot
+        let decision = m.mark_bad(3).unwrap();
+        assert_eq!(m.slots[SLOT_A].state, SlotState::Bad);
+        // Should attempt rollback or fail
+        assert!(matches!(decision, BootDecision::RolledBack(_) | BootDecision::NoFallback));
+    }
+
+    #[test]
+    fn mark_bad_decrements_tries() {
+        let mut m = mgr();
+        m.max_tries = 3;
+        m.stage(SLOT_A, "v1", 1).unwrap();
+        assert_eq!(m.slots[SLOT_A].tries_left, 3);
+        m.mark_bad(2).unwrap();
+        assert_eq!(m.slots[SLOT_A].tries_left, 2);
+        m.mark_bad(3).unwrap();
+        assert_eq!(m.slots[SLOT_A].tries_left, 1);
+        m.mark_bad(4).unwrap();
+        assert_eq!(m.slots[SLOT_A].tries_left, 0);
+        assert_eq!(m.slots[SLOT_A].state, SlotState::Bad);
+    }
+
+    #[test]
+    fn boot_slot_returns_active_when_good() {
+        let mut m = mgr();
+        m.stage(SLOT_A, "v1", 1).unwrap();
+        m.mark_good(2).unwrap();
+        assert_eq!(m.boot_slot().unwrap(), SLOT_A);
+    }
+
+    #[test]
+    fn boot_slot_returns_active_when_tryboot() {
+        let mut m = mgr();
+        m.stage(SLOT_A, "v1", 1).unwrap();
+        // Still in try-boot state
+        assert_eq!(m.boot_slot().unwrap(), SLOT_A);
+    }
+
+    #[test]
+    fn boot_slot_falls_back_to_good_peer() {
+        let mut m = mgr();
+        // Setup: A is good, B is bad
+        m.stage(SLOT_A, "v1", 1).unwrap();
+        m.mark_good(2).unwrap();
+        m.stage(SLOT_B, "v2", 3).unwrap();
+        m.mark_bad(4).unwrap(); // B becomes bad, active back to A
+        // Now manually make B bad and try to boot
+        m.slots.get_mut(SLOT_B).unwrap().state = SlotState::Bad;
+        m.active = SLOT_B.to_string();
+        // Should fall back to A (good)
+        assert_eq!(m.boot_slot().unwrap(), SLOT_A);
+    }
+
+    #[test]
+    fn boot_slot_prefers_a_when_both_staged_but_bad() {
+        let mut m = mgr();
+        m.stage(SLOT_A, "v1", 1).unwrap();
+        m.mark_good(2).unwrap();
+        m.stage(SLOT_B, "v2", 3).unwrap();
+        // Make both bad while keeping hashes staged
+        m.slots.get_mut(SLOT_A).unwrap().state = SlotState::Bad;
+        m.slots.get_mut(SLOT_B).unwrap().state = SlotState::Bad;
+        m.active = SLOT_B.to_string();
+        // Both staged but bad -> prefers slot a as least-bad
+        assert_eq!(m.boot_slot().unwrap(), SLOT_A);
+    }
+
+    #[test]
+    fn boot_slot_no_bootable_when_hashes_empty() {
+        let m = mgr();
+        // Fresh manager: both slots empty and unbooted.
+        // Active (a) is not Bad so boot_slot returns it.
+        assert_eq!(m.boot_slot().unwrap(), SLOT_A);
+        // Active bad WITH a hash, peer empty -> NoBootableSlot
+        let mut m2 = mgr();
+        m2.stage(SLOT_A, "v1", 1).unwrap();
+        m2.slots.get_mut(SLOT_A).unwrap().state = SlotState::Bad;
+        m2.active = SLOT_A.to_string();
+        assert!(matches!(m2.boot_slot(), Err(AbError::NoBootableSlot)));
+    }
+
+    #[test]
+    fn boot_slot_empty_active_hash() {
+        let m = mgr();
+        // Active slot has no hash staged
+        assert_eq!(m.boot_slot().unwrap(), SLOT_A);
+    }
+
+    #[test]
+    fn slot_updated_unix_tracked() {
+        let mut m = mgr();
+        m.stage(SLOT_A, "v1", 100).unwrap();
+        assert_eq!(m.slots[SLOT_A].updated_unix, 100);
+        m.mark_good(200).unwrap();
+        assert_eq!(m.slots[SLOT_A].updated_unix, 200);
+    }
+
+    #[test]
+    fn max_tries_configurable() {
+        let mut m = mgr();
+        m.max_tries = 5;
+        m.stage(SLOT_A, "v1", 1).unwrap();
+        assert_eq!(m.slots[SLOT_A].tries_left, 5);
+    }
+
+    #[test]
+    fn load_preserves_max_tries() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("ab.json");
+        let mut m = mgr();
+        m.max_tries = 7;
+        m.stage(SLOT_A, "v1", 1).unwrap();
+        m.save(&path).unwrap();
+        let loaded = AbBoot::load(&path).unwrap();
+        assert_eq!(loaded.max_tries, 7);
+    }
+
+    #[test]
+    fn multiple_stage_cycles() {
+        let mut m = mgr();
+        // Stage A, confirm good
+        m.stage(SLOT_A, "v1", 1).unwrap();
+        m.mark_good(2).unwrap();
+        // Stage B, confirm good (A gets reset)
+        m.stage(SLOT_B, "v2", 3).unwrap();
+        m.mark_good(4).unwrap();
+        assert_eq!(m.slots[SLOT_B].state, SlotState::Good);
+        assert_eq!(m.slots[SLOT_A].state, SlotState::Unbooted);
+        // Stage A again
+        m.stage(SLOT_A, "v3", 5).unwrap();
+        m.mark_good(6).unwrap();
+        assert_eq!(m.slots[SLOT_A].state, SlotState::Good);
+        assert_eq!(m.slots[SLOT_B].state, SlotState::Unbooted);
+    }
 }
