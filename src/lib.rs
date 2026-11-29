@@ -421,4 +421,18 @@ mod tests {
             Err(AbError::Empty(_)) | Ok(())
         ));
     }
+
+    #[test]
+    fn default_path_returns_xdg_path() {
+        let path = AbBoot::default_path();
+        assert!(path.is_some());
+        let p = path.unwrap();
+        assert!(p.to_string_lossy().contains("ab-boot"));
+    }
+
+    #[test]
+    fn peer_slot_returns_opposite() {
+        assert_eq!(peer_slot(SLOT_A), SLOT_B);
+        assert_eq!(peer_slot(SLOT_B), SLOT_A);
+    }
 }
