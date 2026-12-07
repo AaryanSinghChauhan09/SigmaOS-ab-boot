@@ -494,7 +494,10 @@ mod tests {
         let decision = m.mark_bad(3).unwrap();
         assert_eq!(m.slots[SLOT_A].state, SlotState::Bad);
         // Should attempt rollback or fail
-        assert!(matches!(decision, BootDecision::RolledBack(_) | BootDecision::NoFallback));
+        assert!(matches!(
+            decision,
+            BootDecision::RolledBack(_) | BootDecision::NoFallback
+        ));
     }
 
     #[test]
@@ -536,7 +539,7 @@ mod tests {
         m.mark_good(2).unwrap();
         m.stage(SLOT_B, "v2", 3).unwrap();
         m.mark_bad(4).unwrap(); // B becomes bad, active back to A
-        // Now manually make B bad and try to boot
+                                // Now manually make B bad and try to boot
         m.slots.get_mut(SLOT_B).unwrap().state = SlotState::Bad;
         m.active = SLOT_B.to_string();
         // Should fall back to A (good)
