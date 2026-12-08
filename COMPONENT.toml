@@ -9,7 +9,7 @@ version = "0.1.0"
 format = "source"
 id = "sigmaos-ab-boot"
 license = "GPL-3.0-or-later"
-description = ""
+description = "A/B bootloader slot management with try-boot and auto-rollback."
 
 [component.metadata]
 category = "sigmaos"
