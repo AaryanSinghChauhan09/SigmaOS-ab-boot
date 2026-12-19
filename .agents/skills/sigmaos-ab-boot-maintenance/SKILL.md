@@ -1,6 +1,6 @@
 ---
 name: sigmaos-ab-boot-maintenance
-description: Maintain SigmaOS-ab-boot (sigmaos): A/B bootloader slot management with try-boot and auto-rollback.
+description: "Maintain SigmaOS-ab-boot (sigmaos): A/B bootloader slot management with try-boot and auto-rollback."
 ---
 
 # SigmaOS-ab-boot Maintenance & Parity Skill
