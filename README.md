@@ -46,9 +46,9 @@ Wiki documentation is available in the SigmaOS Wiki Staging repository:
 
 Related SigmaOS **System Update & Recovery** repositories:
 
-- [SigmaOS-update-system](../SigmaOS-update-system/README.md) — SigmaOS rolling-release update manager
-- [SigmaOS-generations](../SigmaOS-generations/README.md) — SigmaOS system generations
-- [SigmaOS-btrfs-subvols](../SigmaOS-btrfs-subvols/README.md) — SigmaOS btrfs subvolume management
-- [SigmaOS-zfs-snapshots](../SigmaOS-zfs-snapshots/README.md) — SigmaOS ZFS snapshots
-- [SigmaOS-sigma-bootloader](../SigmaOS-sigma-bootloader/README.md) — SigmaOS bootloader
-- [SigmaOS-ISO](../SigmaOS-ISO/README.md) — SigmaOS live & installable ISO builder
+- [SigmaOS-update-system](https://github.com/AaryanSinghChauhan09/SigmaOS-update-system) — SigmaOS rolling-release update manager
+- [SigmaOS-generations](https://github.com/AaryanSinghChauhan09/SigmaOS-generations) — SigmaOS system generations
+- [SigmaOS-btrfs-subvols](https://github.com/AaryanSinghChauhan09/SigmaOS-btrfs-subvols) — SigmaOS btrfs subvolume management
+- [SigmaOS-zfs-snapshots](https://github.com/AaryanSinghChauhan09/SigmaOS-zfs-snapshots) — SigmaOS ZFS snapshots
+- [SigmaOS-sigma-bootloader](https://github.com/AaryanSinghChauhan09/SigmaOS-sigma-bootloader) — SigmaOS bootloader
+- [SigmaOS-ISO](https://github.com/AaryanSinghChauhan09/SigmaOS-ISO) — SigmaOS live & installable ISO builder
