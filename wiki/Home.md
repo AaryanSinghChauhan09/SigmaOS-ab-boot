@@ -1,6 +1,6 @@
 # SigmaOS-ab-boot
 
-SigmaOS -ab-boot component.
+A/B bootloader slot management with try-boot and auto-rollback.
 
 ## Overview
 
