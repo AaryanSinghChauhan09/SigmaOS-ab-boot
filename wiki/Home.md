@@ -4,7 +4,7 @@ A/B bootloader slot management with try-boot and auto-rollback.
 
 ## Overview
 
-`SigmaOS-ab-boot` is a SigmaOS component repository. It follows the fleet-wide
+`SigmaOS-ab-boot` — A/B bootloader slot management with try-boot and auto-rollback. It follows the fleet-wide
 engineering principles: single responsibility, fail-fast errors, secure
 defaults, AAA-tested code, and SigmaOS identity only.
 
