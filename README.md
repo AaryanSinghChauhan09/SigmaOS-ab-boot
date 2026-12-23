@@ -4,7 +4,7 @@
 - **Kind:** boot
 - **Language:** Rust · **Maturity:** Stable
 - **Implementation:** Rust crate — 2 source file(s), ~769 non-empty LOC
-- **Tests:** none detected
+- **Tests:** inline/unit tests detected
 - **Provides:** `ab-boot`
 
 ## Next milestone
