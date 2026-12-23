@@ -63,6 +63,22 @@ Architectural and reliability patterns inspired by mature open-source components
 2. Add QEMU/OVMF hardware-in-the-loop and fault-injection tests covering corrupted metadata and partial-write recovery.
 3. Integrate cleanly with `SigmaOS-system` and `SigmaOS-ISO` boot profiles for end-to-end verified boot.
 
+### 4.3 Debian-Track Readiness (Debian/Mint-style stability)
+
+`sigmaos-ab-boot` manages A/B boot slots used by Debian-track installed systems:
+
+- [ ] Signed `.deb` publish into `trixie-sigmaos` via `SigmaOS-pkgs-deb/scripts/publish-deb.sh` (maintainer GPG key `SIGMAOS_DEB_SIGN_KEY` from CI secrets).
+- [ ] Repo served over HTTPS at `SIGMAOS_DEB_REPO_URL`; referenced when building the Debian live image.
+- [ ] Installed-system verification on clean trixie: `apt install sigmaos-ab-boot`; `piuparts` install/upgrade and `autopkgtest` smoke green in CI.
+- [ ] ab-boot works with Debian's signed shim/grub/kernel Secure Boot chain (no custom kernel re-signing).
+
+### 4.4 Maintenance & R&D (Debian-like stability)
+
+- Track Debian `grub`/`shim`/`systemd-boot` stable releases and backport safe A/B slot semantics compatible with SigmaOS identity.
+- Maintain a compatibility matrix: every ab-boot command vs. Debian boot-loader reference behavior, with exit-code fidelity notes.
+- Regression watch: run ab-boot tests on every Debian point release in CI; record results in `wiki/Regression-matrix.md`.
+- Research: reproducible boot-slot metadata for deterministic A/B deployments.
+
 <!-- sigmaos-whats-next:begin -->
 
 ## What's next
