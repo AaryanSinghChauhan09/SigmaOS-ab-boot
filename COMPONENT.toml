@@ -3,7 +3,7 @@
 # ---
 
 [component]
-name = "ab-boot"
+name = "SigmaOS-ab-boot"
 kind = "boot"
 version = "0.1.0"
 format = "source"
