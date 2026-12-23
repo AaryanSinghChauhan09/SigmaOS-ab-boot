@@ -13,6 +13,22 @@ defaults, AAA-tested code, and SigmaOS identity only.
 See `COMPONENT.toml` for the machine-readable contract (`provides`,
 `depends_on`, maturity). See `AGENTS.md` for agent/contributor rules.
 
+## Debian-Track Readiness (Debian/Mint-style stability)
+
+`sigmaos-ab-boot` manages A/B boot slots used by Debian-track installed systems:
+
+- [ ] Signed `.deb` publish into `trixie-sigmaos` via `SigmaOS-pkgs-deb/scripts/publish-deb.sh` (maintainer GPG key `SIGMAOS_DEB_SIGN_KEY` from CI secrets).
+- [ ] Repo served over HTTPS at `SIGMAOS_DEB_REPO_URL`; referenced when building the Debian live image.
+- [ ] Installed-system verification on clean trixie: `apt install sigmaos-ab-boot`; `piuparts` install/upgrade and `autopkgtest` smoke green in CI.
+- [ ] ab-boot works with Debian's signed shim/grub/kernel Secure Boot chain (no custom kernel re-signing).
+
+## Maintenance & R&D (Debian-like stability)
+
+- Track Debian `grub`/`shim`/`systemd-boot` stable releases and backport safe A/B slot semantics compatible with SigmaOS identity.
+- Maintain a compatibility matrix: every ab-boot command vs. Debian boot-loader reference behavior, with exit-code fidelity notes.
+- Regression watch: run ab-boot tests on every Debian point release in CI; record results in `wiki/Regression-matrix.md`.
+- Research: reproducible boot-slot metadata for deterministic A/B deployments.
+
 ## See Also
 
 - [SigmaOS](https://github.com/AaryanSinghChauhan09/SigmaOS) — fleet connector and registry
